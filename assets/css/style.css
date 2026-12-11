@@ -123,26 +123,38 @@ body {
   transition: opacity 450ms var(--ease-standard);
 }
 
-/* Shared SVG Icon Sizing */
+/* Shared SVG Icon Sizing (display: block prevents inline baseline drift) */
+.icon,
+.icon-sm,
+.icon-btn,
+.icon-xs {
+  display: block;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
 .icon {
   width: 20px;
   height: 20px;
-  fill: currentColor;
-  flex-shrink: 0;
 }
 
 .icon-sm {
   width: 18px;
   height: 18px;
-  fill: currentColor;
-  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-bilibili {
+  transform: translateY(calc(-50% - 0.5px));
 }
 
 .icon-xs {
-  width: 15px;
-  height: 15px;
-  fill: currentColor;
-  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
 }
 
 /* ==========================================================================
@@ -278,9 +290,12 @@ body {
 
 .m3-glass-card {
   position: relative;
-  width: min(100%, 492px);
-  padding: 40px 36px 32px;
-  border-radius: var(--radius-xl);
+  width: min(100%, 464px);
+  padding: 36px 34px 28px;
+  border-radius: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   background:
     linear-gradient(
       152deg,
@@ -328,15 +343,15 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .brand-emblem {
   position: relative;
-  width: 60px;
-  height: 60px;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
   background: var(--glass-surface-inset);
   display: inline-flex;
   align-items: center;
@@ -351,29 +366,38 @@ body {
 }
 
 .brand-emblem img {
-  width: 36px;
-  height: 36px;
+  display: block;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
+  /* Compensate for logo PNG's slightly larger bottom transparent margin (4% top vs 9% bottom) */
+  transform: translateY(1px);
   filter: brightness(1.12) drop-shadow(0 2px 10px rgba(138, 216, 255, 0.34));
   pointer-events: none;
 }
 
 .hero-name {
-  font-size: clamp(2rem, 4.4vw, 2.55rem);
+  font-size: clamp(1.9rem, 4.2vw, 2.35rem);
   font-weight: 500;
-  letter-spacing: 0.03em;
-  line-height: 1.15;
+  letter-spacing: 0.025em;
+  text-indent: 0.025em;
+  line-height: 1.12;
   color: var(--text-primary);
   text-shadow: 0 2px 24px rgba(132, 214, 255, 0.26);
   user-select: text;
 }
 
-/* Quote Box (M3 Inset Tonal Glass Surface) */
+/* Quote Box (M3 Inset Tonal Glass Surface — exact shared column width with buttons below) */
 .quote-box {
   position: relative;
-  margin: 22px 0 26px;
-  padding: 18px 28px;
-  border-radius: var(--radius-md);
+  width: 100%;
+  margin: 20px 0;
+  padding: 15px 30px;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
   background: var(--glass-surface-inset);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -382,29 +406,31 @@ body {
 
 .quote-mark {
   position: absolute;
-  width: 15px;
-  height: 15px;
-  fill: rgba(178, 228, 255, 0.28);
+  width: 13px;
+  height: 13px;
+  fill: rgba(186, 232, 255, 0.24);
   pointer-events: none;
 }
 
 .quote-mark-open {
-  top: 8px;
-  left: 10px;
+  top: 9px;
+  left: 11px;
   transform: rotate(180deg);
 }
 
 .quote-mark-close {
-  bottom: 8px;
-  right: 10px;
+  bottom: 9px;
+  right: 11px;
 }
 
 .quote-text {
-  font-size: clamp(1rem, 2.2vw, 1.12rem);
+  font-size: clamp(0.94rem, 2.1vw, 1.03rem);
   font-weight: 400;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
+  text-indent: 0.015em;
   color: rgba(244, 250, 255, 0.94);
-  line-height: 1.55;
+  line-height: 1.45;
+  text-align: center;
 }
 
 .quote-author {
@@ -415,8 +441,9 @@ body {
   color: var(--text-secondary);
 }
 
-/* Navigation Buttons (Authentic M3 Filled Tonal + Outlined Glass Pills) */
+/* Navigation Buttons (Airy Centered Pills: Slightly Wider Primary + Equal 3-Col Secondary) */
 .links-group {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -424,14 +451,13 @@ body {
 }
 
 .links-primary {
-  width: 100%;
   display: flex;
   justify-content: center;
 }
 
 .links-secondary {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, 112px);
   justify-content: center;
   gap: 10px;
 }
@@ -442,14 +468,14 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   height: 44px;
-  padding: 0 22px;
   border-radius: var(--radius-pill);
   font-family: inherit;
   font-size: 0.92rem;
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -460,17 +486,31 @@ body {
     color 240ms ease;
 }
 
-/* Primary Action: M3 Filled Tonal Glass Button */
+.m3-btn > span {
+  display: inline-block;
+  line-height: 1;
+  text-indent: 0.015em;
+}
+
+/* Primary Action: Slightly wider centered pill; left icon & right chevron concentric with pill caps */
 .m3-btn-tonal {
-  min-width: 172px;
-  height: 46px;
-  padding: 0 24px 0 22px;
+  width: 184px;
+  height: 44px;
+  padding: 0 38px;
   color: var(--md-on-primary-container);
   background: linear-gradient(135deg, var(--md-primary-container), rgba(102, 186, 246, 0.16));
   border: 1px solid var(--glass-border-strong);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.42),
     0 8px 24px rgba(14, 48, 86, 0.30);
+}
+
+/* Concentric leading icon: (44px height - 18px icon) / 2 = 13px from left/top/bottom */
+.m3-btn-tonal .icon-sm {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .m3-btn-tonal:hover {
@@ -482,26 +522,45 @@ body {
     0 12px 30px rgba(84, 192, 250, 0.28);
 }
 
+/* Concentric trailing chevron: (44px height - 16px icon) / 2 = 14px */
 .m3-btn-tonal .icon-arrow {
-  margin-left: 2px;
-  opacity: 0.78;
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  opacity: 0.72;
   transition: transform 240ms var(--ease-emphasized), opacity 240ms ease;
 }
 
 .m3-btn-tonal:hover .icon-arrow {
-  transform: translateX(3px);
+  transform: translate(2.5px, -50%);
   opacity: 1;
 }
 
-/* Secondary Actions: M3 Glass Outlined / Tonal Pills */
+/* Secondary Actions: Equal-Width Pills; icon pinned concentric with left cap, label centered after icon */
 .m3-btn-glass {
+  width: 100%;
   height: 40px;
-  padding: 0 17px;
-  font-size: 0.88rem;
+  padding: 0 12px 0 30px;
+  font-size: 0.86rem;
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Concentric leading icon: (40px height - 16px icon) / 2 = 12px from left/top/bottom */
+.m3-btn-glass .icon-btn {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.m3-btn-glass .icon-bilibili {
+  transform: translateY(calc(-50% - 0.5px));
 }
 
 .m3-btn-glass:hover {
@@ -527,18 +586,18 @@ body {
     0 0 22px rgba(147, 220, 255, 0.34);
 }
 
-.m3-btn-umi.is-playing .icon-sm {
+.m3-btn-umi.is-playing .icon-btn {
   animation: umiFloat 0.9s ease-in-out infinite alternate;
 }
 
 @keyframes umiFloat {
-  from { transform: translateY(-1px) rotate(-8deg); }
-  to { transform: translateY(1.5px) rotate(8deg); }
+  from { transform: translateY(calc(-50% - 1.5px)) rotate(-8deg); }
+  to { transform: translateY(calc(-50% + 1.5px)) rotate(8deg); }
 }
 
-/* Location Assist Chip (M3 Assist Chip) */
+/* Location Assist Chip (Clean Single-Icon M3 Assist Chip) */
 .location-wrap {
-  margin-top: 24px;
+  margin-top: 22px;
   display: flex;
   justify-content: center;
 }
@@ -546,17 +605,24 @@ body {
 .m3-assist-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 13px;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 13px 0 11px;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.055);
   border: 1px solid rgba(255, 255, 255, 0.13);
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 400;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.025em;
+  line-height: 1;
   user-select: text;
+}
+
+.m3-assist-chip .icon-pin {
+  color: var(--md-primary);
+  opacity: 0.88;
 }
 
 .location-dot {
@@ -626,16 +692,16 @@ body {
 }
 
 .m3-sheet-body {
-  padding: 18px 18px 16px;
+  padding: 16px 18px 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
 }
 
 .control-block {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
 .control-label-row {
@@ -675,6 +741,16 @@ body {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   gap: 3px;
+}
+
+.m3-segmented-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.dual-seg-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .m3-seg-btn {
@@ -955,46 +1031,72 @@ body.is-immersive .site-footer {
   }
 
   .m3-glass-card {
-    padding: 30px 22px 24px;
-    border-radius: 26px;
+    padding: 28px 20px 22px;
+    border-radius: 24px;
   }
 
   .brand-emblem {
-    width: 54px;
-    height: 54px;
-    border-radius: 16px;
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
   }
 
   .brand-emblem img {
-    width: 32px;
-    height: 32px;
+    width: 31px;
+    height: 31px;
   }
 
   .quote-box {
-    margin: 18px 0 22px;
-    padding: 20px 24px 18px;
+    margin: 16px 0 18px;
+    padding: 13px 24px;
+    min-height: 48px;
   }
 
   .quote-text {
-    font-size: 0.96rem;
+    font-size: 0.92rem;
   }
 
   .quote-author {
     font-size: 0.80rem;
   }
 
+  .links-group {
+    gap: 10px;
+  }
+
   .m3-btn-tonal {
-    width: 100%;
-    max-width: 240px;
+    width: 172px;
+    height: 42px;
+    padding: 0 36px;
+  }
+
+  .m3-btn-tonal .icon-sm {
+    width: 17px;
+    height: 17px;
+    left: 12.5px;
+  }
+
+  .m3-btn-tonal .icon-arrow {
+    right: 13px;
   }
 
   .links-secondary {
+    width: 100%;
+    max-width: 312px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
 
   .m3-btn-glass {
-    padding: 0 14px;
-    font-size: 0.84rem;
+    height: 38px;
+    padding: 0 10px 0 28px;
+    font-size: 0.82rem;
+  }
+
+  .m3-btn-glass .icon-btn {
+    width: 15px;
+    height: 15px;
+    left: 11.5px;
   }
 
   /* Bottom Sheet ergonomics on narrow mobile screens (fits all controls cleanly!) */
@@ -1010,16 +1112,16 @@ body.is-immersive .site-footer {
   }
 
   .m3-sheet-body {
-    padding: 14px 16px 13px;
-    gap: 10px;
+    padding: 12px 15px 12px;
+    gap: 8px;
   }
 
   .control-block {
-    gap: 5px;
+    gap: 4px;
   }
 
   .m3-slider {
-    height: 18px;
+    height: 16px;
   }
 
   .m3-sheet.is-open {
@@ -1072,7 +1174,7 @@ body.is-immersive .site-footer {
   }
   .location-dot,
   .sound-eq i,
-  .m3-btn-umi.is-playing .icon-sm {
+  .m3-btn-umi.is-playing .icon-btn {
     animation: none;
   }
 }

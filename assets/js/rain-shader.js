@@ -32,6 +32,7 @@
     uniform vec2 uRes;
     uniform float uTime;
     uniform float uRain;
+    uniform float uWind;
     uniform float uLightning;
     uniform vec2 uLightningPos;
     uniform vec2 uParallax;
@@ -117,12 +118,13 @@
       return (core + softHalo) * inY * profile * brightness;
     }
 
-    // 3-Depth Organic Anime Rainfall
-    float outsideRain(vec2 sp, float t, float rainAmt) {
+    // 3-Depth Organic Anime Rainfall (slant & sway scale dynamically with uWind)
+    float outsideRain(vec2 sp, float t, float rainAmt, float windAmt) {
       if (rainAmt <= 0.01) return 0.0;
-      float dFar  = rainPlane(sp, t, vec2(26.0, 4.4), 3.6, 0.15, 0.095, 0.22 + 0.42 * rainAmt, 1.1);
-      float dMid  = rainPlane(sp, t, vec2(17.0, 2.7), 5.4, 0.17, 0.072, 0.16 + 0.36 * rainAmt, 3.7);
-      float dNear = rainPlane(sp, t, vec2(9.5,  1.6), 7.6, 0.19, 0.115, 0.08 + 0.20 * rainAmt, 7.3);
+      float wBase = 0.06 + windAmt * 0.24;
+      float dFar  = rainPlane(sp, t, vec2(26.0, 4.4), 3.6 + windAmt * 0.8, wBase,        0.095, 0.22 + 0.42 * rainAmt, 1.1);
+      float dMid  = rainPlane(sp, t, vec2(17.0, 2.7), 5.4 + windAmt * 1.2, wBase + 0.02, 0.072, 0.16 + 0.36 * rainAmt, 3.7);
+      float dNear = rainPlane(sp, t, vec2(9.5,  1.6), 7.6 + windAmt * 1.6, wBase + 0.04, 0.115, 0.08 + 0.20 * rainAmt, 7.3);
       return (dFar * 0.10 + dMid * 0.15 + dNear * 0.12) * smoothstep(0.0, 0.25, rainAmt);
     }
 
@@ -191,7 +193,7 @@
       col += bokehLayer(sp, uTime);
 
       // Organic 3-depth falling rain behind frosted glass
-      float rainStr = outsideRain(sp, uTime, uRain);
+      float rainStr = outsideRain(sp, uTime, uRain, uWind);
       vec3 rainTint = mix(vec3(0.66, 0.84, 0.98), vec3(0.84, 0.92, 0.98), uMood.x);
       rainTint = mix(rainTint, vec3(0.42, 0.62, 0.82), uMood.z);
       col += rainTint * rainStr * (0.80 + 0.55 * uLightning);
@@ -418,6 +420,7 @@
 
       this.config = {
         rain: 0.62,
+        wind: 0.45,
         fog: 0.44,
         blur: 0.58,
         quality: 'balanced',
@@ -556,6 +559,7 @@
         uRes: gl.getUniformLocation(this.sceneProg, 'uRes'),
         uTime: gl.getUniformLocation(this.sceneProg, 'uTime'),
         uRain: gl.getUniformLocation(this.sceneProg, 'uRain'),
+        uWind: gl.getUniformLocation(this.sceneProg, 'uWind'),
         uLightning: gl.getUniformLocation(this.sceneProg, 'uLightning'),
         uLightningPos: gl.getUniformLocation(this.sceneProg, 'uLightningPos'),
         uParallax: gl.getUniformLocation(this.sceneProg, 'uParallax'),
@@ -638,6 +642,11 @@
       this.pointerTarget.y = clamp(normY * 2 - 1, -1, 1);
     }
 
+    scheduleSoonLightning(delaySec) {
+      if (!this.config.lightning || this.config.reducedMotion) return;
+      this.nextLightningAt = Math.min(this.nextLightningAt, Math.max(0.4, delaySec));
+    }
+
     start() {
       if (this.running) return;
       this.running = true;
@@ -676,14 +685,16 @@
       this.pointerCurr.x += (pTargetX - this.pointerCurr.x) * Math.min(1, dt * 4.2);
       this.pointerCurr.y += (pTargetY - this.pointerCurr.y) * Math.min(1, dt * 4.2);
 
-      if (this.config.lightning && !this.config.reducedMotion && this.config.rain > 0.2) {
+      if (this.config.lightning && !this.config.reducedMotion && this.config.rain > 0.08) {
         this.nextLightningAt -= dt;
         if (this.nextLightningAt <= 0) {
-          this.lightningIntensity = 0.65 + Math.random() * 0.45;
-          this.lightningPos = [0.22 + Math.random() * 0.58, 0.62 + Math.random() * 0.24];
-          const stormBias = this.config.mood === 'storm' ? 0.52 : 1.0;
-          this.nextLightningAt = (10 + Math.random() * 14) * stormBias;
-          if (this.onLightning) this.onLightning(this.lightningIntensity);
+          this.lightningIntensity = 0.72 + Math.random() * 0.42;
+          this.lightningPos = [0.18 + Math.random() * 0.64, 0.60 + Math.random() * 0.26];
+          const stormBias = this.config.mood === 'storm' ? 0.62 : 1.0;
+          this.nextLightningAt = (9.5 + Math.random() * 10.5) * stormBias;
+          // Pass stereo azimuth (-1 left .. +1 right) matching visual sky flash position
+          const azimuth = this.lightningPos[0] * 2 - 1;
+          if (this.onLightning) this.onLightning(this.lightningIntensity, azimuth);
         }
       }
       if (this.lightningIntensity > 0.002) {
@@ -711,6 +722,7 @@
       gl.uniform2f(this.uScene.uRes, this.sceneFBO.w, this.sceneFBO.h);
       gl.uniform1f(this.uScene.uTime, this.time);
       gl.uniform1f(this.uScene.uRain, this.config.rain);
+      gl.uniform1f(this.uScene.uWind, this.config.wind);
       gl.uniform1f(this.uScene.uLightning, this.lightningIntensity);
       gl.uniform2f(this.uScene.uLightningPos, this.lightningPos[0], this.lightningPos[1]);
       gl.uniform2f(this.uScene.uParallax, this.pointerCurr.x, -this.pointerCurr.y);
